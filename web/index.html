@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zipit — All-in-One File Studio</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo-mark" aria-hidden="true">Z</div>
+      <div>
+        <h1>Zipit</h1>
+        <p class="tagline">Privacy-first file studio · Local browser processing</p>
+      </div>
+    </div>
+    <nav class="topbar-links" aria-label="Project links">
+      <a href="https://github.com/shaquib01/Zipit" target="_blank" rel="noopener">Upstream</a>
+      <a href="https://github.com/imprincek05/Zipit" target="_blank" rel="noopener">Fork</a>
+      <button id="themeToggle" class="btn btn-ghost" type="button" title="Toggle theme">Light mode</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="upload-section" aria-label="File upload">
+      <div id="dropZone" class="drop-zone" tabindex="0" role="button" aria-label="Upload files by dropping them here or pressing Enter">
+        <input id="fileInput" type="file" multiple hidden />
+        <div class="drop-icon" aria-hidden="true">↑</div>
+        <h2>Drop files here to start editing</h2>
+        <p>Images, Text/CSV/Code, PDFs, or ZIP archives — everything stays on your device.</p>
+        <button id="browseBtn" class="btn btn-primary" type="button">Browse files</button>
+      </div>
+
+      <div id="queuePanel" class="queue-panel hidden">
+        <div class="queue-header">
+          <h3>File queue (<span id="queueCount">0</span>)</h3>
+          <button id="clearQueueBtn" class="btn btn-ghost btn-sm" type="button">Clear all</button>
+        </div>
+        <ul id="queueList" class="queue-list"></ul>
+      </div>
+    </section>
+
+    <section class="workspace-section" aria-label="Editing workspace">
+      <div class="tabs" role="tablist" aria-label="Zipit tool modules">
+        <button class="tab active" role="tab" aria-selected="true" data-tab="images">Images</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="text">Text / Code / CSV</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="archives">Archives / ZIP</button>
+        <button class="tab" role="tab" aria-selected="false" data-tab="pdf">PDF &amp; Docs</button>
+      </div>
+
+      <div id="workspaceContent" class="workspace-card">
+        <!-- Rendered dynamically by web/app.js & web/modules/*.js -->
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>Zipit Starter Scaffold · Built by Shaquib Nawaid &amp; Prince Kumar · AGPL-3.0</p>
+  </footer>
+
+  <!-- Plain scripts so web/index.html works directly via file:// or any static server -->
+  <script src="modules/images.js"></script>
+  <script src="modules/text.js"></script>
+  <script src="modules/archives.js"></script>
+  <script src="modules/pdf.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
