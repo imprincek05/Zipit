@@ -46,9 +46,9 @@ window.ZipitModules.images = {
     },
     filterPreset: 'original',
 
-    // Export
-    format: 'image/webp',
-    quality: 85,
+    // Export — default to lossless PNG to preserve original sharpness & exact resolution
+    format: 'image/png',
+    quality: 92,
     outputName: '',
     estimatedSize: null,
     estimatedBlob: null,
@@ -344,6 +344,31 @@ window.ZipitModules.images = {
       .replace(/[<>:"/\\|?*\x00-\x1F]/g, '_') || 'image';
   },
 
+  _hasNeutralFilters() {
+    const f = this._state.filters;
+    return (
+      f.brightness === 100 &&
+      f.contrast === 100 &&
+      f.saturate === 100 &&
+      f.grayscale === 0 &&
+      f.sepia === 0 &&
+      f.blur === 0
+    );
+  },
+
+  _isUnedited() {
+    const s = this._state;
+    return (
+      s.rotation === 0 &&
+      !s.flipH &&
+      !s.flipV &&
+      !s.cropApplied &&
+      s.targetW === s.naturalW &&
+      s.targetH === s.naturalH &&
+      this._hasNeutralFilters()
+    );
+  },
+
   _filterString() {
     const f = this._state.filters;
     return `brightness(${f.brightness}%) contrast(${f.contrast}%) saturate(${f.saturate}%) grayscale(${f.grayscale}%) sepia(${f.sepia}%) blur(${f.blur}px)`;
@@ -414,6 +439,12 @@ window.ZipitModules.images = {
     canvas.width = Math.max(1, w);
     canvas.height = Math.max(1, h);
     const g = canvas.getContext('2d');
+    g.imageSmoothingEnabled = false;
+    if (s.rotation === 0 && !s.flipH && !s.flipV) {
+      // Direct integer origin draw prevents sub-pixel blurring on odd dimensions
+      g.drawImage(s.imgEl, 0, 0);
+      return canvas;
+    }
     g.save();
     g.translate(w / 2, h / 2);
     g.rotate((s.rotation * Math.PI) / 180);
@@ -444,7 +475,13 @@ window.ZipitModules.images = {
       g.fillRect(0, 0, tw, th);
     }
 
-    if ('filter' in g) {
+    const isResized = sw !== tw || sh !== th;
+    g.imageSmoothingEnabled = isResized;
+    if (isResized) {
+      g.imageSmoothingQuality = 'high';
+    }
+
+    if ('filter' in g && !this._hasNeutralFilters()) {
       g.filter = this._filterString();
     }
     g.drawImage(oriented, sx, sy, sw, sh, 0, 0, tw, th);
@@ -461,7 +498,8 @@ window.ZipitModules.images = {
       previewCanvas.width = oriented.width;
       previewCanvas.height = oriented.height;
       const g = previewCanvas.getContext('2d');
-      if ('filter' in g) g.filter = this._filterString();
+      g.imageSmoothingEnabled = false;
+      if ('filter' in g && !this._hasNeutralFilters()) g.filter = this._filterString();
       g.drawImage(oriented, 0, 0);
       if ('filter' in g) g.filter = 'none';
 
@@ -529,8 +567,10 @@ window.ZipitModules.images = {
     const sig = this._outputSignature();
     s.estimating = true;
     try {
-      const canvas = this._buildOutputCanvas(s.format);
-      const blob = this._canvasToBlob(canvas, s.format, s.quality / 100);
+      const isExactPassThrough = this._isUnedited() && s.file && s.file.type === s.format;
+      const blob = isExactPassThrough
+        ? s.file
+        : this._canvasToBlob(this._buildOutputCanvas(s.format), s.format, s.quality / 100);
       if (token !== this._estimateToken) return;
       s.estimating = false;
       s.estimatedSize = blob ? blob.size : null;
@@ -658,6 +698,11 @@ window.ZipitModules.images = {
     };
 
     try {
+      // Lossless exact pass-through when no edits were applied and format matches original
+      if (this._isUnedited() && s.file && s.file.type === s.format) {
+        finishExport(s.file, s.naturalW, s.naturalH);
+        return;
+      }
       const sig = this._outputSignature();
       if (s.estimatedBlob && s.estimatedKey === sig) {
         finishExport(s.estimatedBlob, s.targetW, s.targetH);
@@ -1131,9 +1176,9 @@ window.ZipitModules.images = {
       <div class="field" style="margin-bottom:0;">
         <label for="imgFormat">Output format</label>
         <select id="imgFormat" class="select">
+          <option value="image/png" ${s.format === 'image/png' ? 'selected' : ''}>PNG (lossless, maximum sharpness)</option>
           <option value="image/webp" ${s.format === 'image/webp' ? 'selected' : ''}>WebP (best web compression)</option>
           <option value="image/jpeg" ${s.format === 'image/jpeg' ? 'selected' : ''}>JPEG (small photo, white background)</option>
-          <option value="image/png" ${s.format === 'image/png' ? 'selected' : ''}>PNG (lossless, keeps transparency)</option>
         </select>
       </div>
 
