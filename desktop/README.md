@@ -20,7 +20,7 @@ desktop/
 │   ├── build.rs                  # tauri_build::build()
 │   ├── tauri.conf.json           # App ID, window settings, CSP, Windows bundle config
 │   ├── capabilities/default.json # Least-privilege window permissions
-│   ├── icons/                    # 32x32, 128x128, 128x128@2x PNG + multi-res icon.ico
+│   ├── icons/                    # 32x32, 128x128, 128x128@2x PNG, icon.icns & icon.ico
 │   └── src/main.rs               # Minimal Tauri v2 bootstrap (hides console on Windows)
 └── README.md
 ```
